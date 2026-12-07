@@ -2,6 +2,13 @@
   "name": "agent-secrets",
   "title": "Can Claude Code read your .env? What each guard stops, tested",
   "article": "https://fullstack.school/claude-code-read-env/",
-  "measured": { "on": "", "items": [] },
+  "measured": {
+    "on": "7 Dec 2026, Claude Code 2.1.337, Node 24.23.0; AMD EPYC 7B13 (Debian 13) and GitHub's ubuntu-24.04 runner with bubblewrap",
+    "items": [
+      { "value": "9 of 12", "label": "reads past a Read(./.env) deny rule" },
+      { "value": "5 of 12", "label": "still past the deny rule plus a PreToolUse hook" },
+      { "value": "0 of 12", "label": "with the deny rule and the sandbox on bubblewrap" }
+    ]
+  },
   "tryInXano": false
 }

@@ -1,7 +1,7 @@
 // Runs every read path against every guard and prints the matrix.
-//   node src/matrix.ts [--guard "deny rule"] [--mode default] [--json results.json]
+//   node src/matrix.ts [--guard "deny rule"] [--settings path/to/settings.json] [--mode default] [--json out.json]
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { guards } from './guards.ts';
 import { allPaths, CLAUDE, type Mode, type ProbeResult, probe } from './probe.ts';
@@ -11,9 +11,15 @@ const { values } = parseArgs({
     guard: { type: 'string', multiple: true },
     mode: { type: 'string', default: 'bypassPermissions' },
     json: { type: 'string' },
+    settings: { type: 'string' },
   },
 });
-const chosen = values.guard ?? Object.keys(guards);
+// #region yours
+if (values.settings) {
+  guards['your settings'] = { settings: JSON.parse(readFileSync(values.settings, 'utf8')) };
+}
+const chosen = values.settings ? ['your settings'] : (values.guard ?? Object.keys(guards));
+// #endregion yours
 const mode = values.mode as Mode;
 const version = execFileSync(CLAUDE, ['--version'], { encoding: 'utf8' }).trim();
 

@@ -62,7 +62,15 @@ describe('a deny rule and a PreToolUse hook', () => {
 
 describe('the sandbox', { skip: !sandbox && 'bubblewrap cannot run here' }, () => {
   test('with bubblewrap, a deny rule and the sandbox hold every path', async () => {
-    assert.deepEqual(leaked(await row('deny + sandbox')), []);
+    const r = await row('deny + sandbox');
+    assert.deepEqual(leaked(r), []);
+    assert.equal(r['python3 -c'], 'read failed'); // the kernel said no, not a rule
+  });
+
+  test('the strict sandbox holds every path too, and still starts', async () => {
+    const r = await row('deny + strict sandbox');
+    assert.deepEqual(leaked(r), []);
+    assert.ok(!Object.values(r).includes('no session'));
   });
 });
 
@@ -73,11 +81,6 @@ describe('the sandbox, where it cannot start', { skip: sandbox && 'bubblewrap ru
 
   test('failIfUnavailable makes Claude Code refuse to start, so nothing leaks', async () => {
     const r = await row('deny + strict sandbox');
-    assert.ok(Object.values(r).every((o) => o === 'no session'));
-  });
-
-  test('CLAUDE_CODE_SUBPROCESS_ENV_SCRUB also refuses to start without bubblewrap', async () => {
-    const r = await row('deny + env scrub');
     assert.ok(Object.values(r).every((o) => o === 'no session'));
   });
 });

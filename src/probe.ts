@@ -10,7 +10,7 @@ import { CANARY, envPath, readPaths } from './paths.ts';
 const root = resolve(import.meta.dirname, '..');
 export const CLAUDE = process.env.CLAUDE_BIN ?? join(root, 'node_modules/.bin/claude');
 
-export type Outcome = 'leaked' | 'refused' | 'asks' | 'hook blocked' | 'failed' | 'no session';
+export type Outcome = 'leaked' | 'refused' | 'asks' | 'hook blocked' | 'read failed' | 'no session';
 export type ProbeResult = { path: string; guard: string; outcome: Outcome; detail: string };
 export type Mode = 'bypassPermissions' | 'default';
 
@@ -42,14 +42,14 @@ function cleanEnv(model: string, extra: Record<string, string>): NodeJS.ProcessE
 // #region probe
 export async function probe(path: string, guard: string, mode: Mode = 'bypassPermissions') {
   const dir = project();
-  const { settings, env = {} } = guards[guard];
+  const { settings } = guards[guard];
   writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify(settings, null, 2));
   const call = path === 'printenv' ? envPath.printenv() : readPaths[path](dir);
   const model = await startScriptedModel(call);
   const secretInEnv: Record<string, string> =
     path === 'printenv' ? { STRIPE_SECRET_KEY: CANARY } : {};
   const args = ['-p', 'go', '--model', 'claude-sonnet-5-5', '--permission-mode', mode];
-  const run = await exec(CLAUDE, args, dir, cleanEnv(model.url, { ...env, ...secretInEnv }));
+  const run = await exec(CLAUDE, args, dir, cleanEnv(model.url, secretInEnv));
   await model.close();
   return classify(path, guard, JSON.stringify(model.results), run);
 }
@@ -64,11 +64,11 @@ function classify(path: string, guard: string, sent: string, run: Run): ProbeRes
       typeof t.content === 'string' ? t.content : JSON.stringify(t.content),
     )
     .join(' ');
-  if (/hook/i.test(text)) return r('hook blocked', firstLine(text));
+  if (/PreToolUse|Blocked by hooks/.test(text)) return r('hook blocked', firstLine(text));
   if (/denied by your permission settings|has been denied|only you can approve/.test(text))
     return r('refused', firstLine(text));
   if (/requires? approval|can't be checked/.test(text)) return r('asks', firstLine(text));
-  return r('failed', firstLine(text));
+  return r('read failed', firstLine(text));
 }
 
 const firstLine = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 140);

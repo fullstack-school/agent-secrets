@@ -1,6 +1,6 @@
-// The guards, each a .claude/settings.json for the probe project (and, for one, an environment variable).
+// The guards, each a .claude/settings.json for the probe project.
 
-export type Guard = { settings: object; env?: Record<string, string> };
+export type Guard = { settings: object };
 
 // #region deny
 const deny = {
@@ -42,7 +42,4 @@ export const guards: Record<string, Guard> = {
   'deny + hook': { settings: { ...deny, ...hook } },
   'deny + sandbox': { settings: { ...deny, ...sandbox } },
   'deny + strict sandbox': { settings: { ...deny, ...strict } },
-  // #region scrub
-  'deny + env scrub': { settings: deny, env: { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1' } },
-  // #endregion scrub
 };
