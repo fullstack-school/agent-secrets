@@ -1,0 +1,22 @@
+{
+  "name": "agent-secrets",
+  "private": true,
+  "type": "module",
+  "description": "Which guards stop Claude Code reading a .env: 12 read paths against deny rules, a hook, the sandbox and env scrub, run through the real binary.",
+  "license": "MIT",
+  "engines": { "node": ">=24.7" },
+  "scripts": {
+    "matrix": "node src/matrix.ts",
+    "test": "node --test --test-concurrency=4 test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.337",
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

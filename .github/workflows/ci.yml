@@ -1,0 +1,40 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  # Types, Biome, tests and the README, on a runner where bubblewrap is not installed:
+  # here the tests check what happens when the sandbox cannot start.
+  check:
+    permissions:
+      contents: read
+      issues: write
+    uses: fullstack-school/example-kit/.github/workflows/check.yml@v1
+
+  # The same tests and the full matrix with Claude Code's Linux sandbox working.
+  sandbox:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install bubblewrap and socat
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap socat
+      - name: Let bubblewrap create user namespaces
+        # Ubuntu 24.04's AppArmor blocks unprivileged user namespaces, which bubblewrap needs.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci
+      - run: npm test
+      - name: The matrix, on the run's summary page
+        run: |
+          npm run matrix -- --json matrix-sandbox.json
+          npm run matrix -- --guard none --mode default
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matrix
+          path: matrix-sandbox.json

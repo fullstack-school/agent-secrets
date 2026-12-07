@@ -1,0 +1,7 @@
+{
+  "name": "agent-secrets",
+  "title": "Can Claude Code read your .env? What each guard stops, tested",
+  "article": "https://fullstack.school/claude-code-read-env/",
+  "measured": { "on": "", "items": [] },
+  "tryInXano": false
+}
