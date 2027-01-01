@@ -14,9 +14,9 @@
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "2.1.337",
-    "@biomejs/biome": "2.6.10",
-    "@types/node": "24.19.4",
-    "typescript": "7.0.2"
+    "@anthropic-ai/claude-code": "2.1.358",
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
   }
 }
